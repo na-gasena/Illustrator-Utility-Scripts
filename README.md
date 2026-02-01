@@ -37,14 +37,6 @@ Adobe Illustrator 用のユーティリティスクリプト集です。
 
 ---
 
-### dev / ArtboardRearrange.jsx（アートボード名の整理）
-
-**全アートボードの名前を「Page 1/総数」「Page 2/総数」… の形式に統一**します。
-
-- **用途**: アートボードが多く、番号と総数で管理したいとき。実行すると一括でリネームされ、完了時にアラートで知らせます。
-
----
-
 ## 使い方の目安
 
 | やりたいこと                 | スクリプト           |
@@ -52,7 +44,7 @@ Adobe Illustrator 用のユーティリティスクリプト集です。
 | 他のスクリプトをまとめて実行 | Launcher_scripts.jsx |
 | 同じアートボードを何枚か複製 | AddPages.jsx         |
 | 印刷用ガイド・トリムマーク   | Guides.jsx           |
-| アートボード名を Page 1/5 形式に | dev/ArtboardRearrange.jsx |
+
 
 ---
 

@@ -21,42 +21,23 @@
         }
     }
 
-    function alignAllArtboards(gapValue, columns, itemWidth, itemHeight) {
-        var list = [];
-        for (var i = 0; i < doc.artboards.length; i++) {
-            var aRect = doc.artboards[i].artboardRect;
-            list.push({
-                index: i,
-                left: aRect[0],
-                top: aRect[1]
-            });
-        }
-
-        var minLeft = list[0].left;
-        var maxTop = list[0].top;
-        for (var k = 1; k < list.length; k++) {
-            if (list[k].left < minLeft) {
-                minLeft = list[k].left;
-            }
-            if (list[k].top > maxTop) {
-                maxTop = list[k].top;
-            }
-        }
-
-        for (var j = 0; j < list.length; j++) {
-            var item = list[j];
+    function layoutArtboards(gapValue, columns, itemWidth, itemHeight, startLeft, startTop, totalCount, existingCount) {
+        for (var j = 0; j < totalCount; j++) {
             var col = j % columns;
             var row = Math.floor(j / columns);
-            var left = minLeft + (itemWidth + gapValue) * col;
-            var top = maxTop - (itemHeight + gapValue) * row;
+            var left = startLeft + (itemWidth + gapValue) * col;
+            var top = startTop - (itemHeight + gapValue) * row;
             var newRect = [
                 left,
                 top,
                 left + itemWidth,
                 top - itemHeight
             ];
-            doc.artboards[item.index].artboardRect = newRect;
-            doc.artboards[item.index].name = "Page " + (j + 1) + "/" + list.length;
+            var abItem = (j < existingCount) ? doc.artboards[j] : doc.artboards.add(newRect);
+            if (j < existingCount) {
+                abItem.artboardRect = newRect;
+            }
+            abItem.name = "Page " + (j + 1) + "/" + totalCount;
         }
     }
 
@@ -93,19 +74,21 @@
         var gapValue = gapMm * 2.83464567; // mm -> pt
         dlg.close(1);
 
-        var startLeft = maxRight + gapValue;
-        for (var i = 0; i < n; i++) {
-            var left = startLeft + (width + gapValue) * i;
-            var newRect = [
-                left,
-                rect[1],
-                left + width,
-                rect[3]
-            ];
-            doc.artboards.add(newRect);
+        var existingCount = doc.artboards.length;
+        var totalCount = existingCount + n;
+        var minLeft = doc.artboards[0].artboardRect[0];
+        var maxTop = doc.artboards[0].artboardRect[1];
+        for (var i = 1; i < existingCount; i++) {
+            var aRect = doc.artboards[i].artboardRect;
+            if (aRect[0] < minLeft) {
+                minLeft = aRect[0];
+            }
+            if (aRect[1] > maxTop) {
+                maxTop = aRect[1];
+            }
         }
 
-        alignAllArtboards(gapValue, 8, width, rect[1] - rect[3]);
+        layoutArtboards(gapValue, 8, width, rect[1] - rect[3], minLeft, maxTop, totalCount, existingCount);
     };
 
     dlg.show();
