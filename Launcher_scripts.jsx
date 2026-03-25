@@ -12,16 +12,6 @@
     var scriptFolder = File($.fileName).parent;
 
     var targetScripts = [];
-    var jsxFiles = scriptFolder.getFiles("*.jsx");
-    for (var i = 0; i < jsxFiles.length; i++) {
-        if (!(jsxFiles[i] instanceof File)) {
-            continue;
-        }
-        if (jsxFiles[i].fsName === File($.fileName).fsName) {
-            continue;
-        }
-        targetScripts.push(jsxFiles[i]);
-    }
 
     var dialog = new Window("palette", "Script Launcher");
     $.global._scriptLauncher = dialog;
@@ -30,19 +20,46 @@
     var list = dialog.add("listbox", undefined, [], { multiselect: false });
     list.preferredSize = [300, 220];
 
-    for (var i = 0; i < targetScripts.length; i++) {
-        var item = list.add("item", targetScripts[i].name);
-        item.file = targetScripts[i];
+    function loadScripts() {
+        targetScripts = [];
+        var jsxFiles = scriptFolder.getFiles("*.jsx");
+        for (var i = 0; i < jsxFiles.length; i++) {
+            if (!(jsxFiles[i] instanceof File)) {
+                continue;
+            }
+            if (jsxFiles[i].fsName === File($.fileName).fsName) {
+                continue;
+            }
+            targetScripts.push(jsxFiles[i]);
+        }
     }
-    if (list.items.length > 0) {
-        list.selection = 0;
+
+    function refreshList() {
+        loadScripts();
+        while (list.items.length > 0) {
+            list.remove(list.items[0]);
+        }
+        for (var i = 0; i < targetScripts.length; i++) {
+            var item = list.add("item", targetScripts[i].name);
+            item.file = targetScripts[i];
+        }
+        if (list.items.length > 0) {
+            list.selection = 0;
+        }
     }
+
+    refreshList();
 
     var buttonGroup = dialog.add("group");
     buttonGroup.alignment = "right";
 
+    var refreshBtn = buttonGroup.add("button", undefined, "更新");
     var runBtn = buttonGroup.add("button", undefined, "実行", { name: "ok" });
     var cancelBtn = buttonGroup.add("button", undefined, "閉じる", { name: "cancel" });
+
+    refreshBtn.onClick = function () {
+        refreshList();
+    };
 
     runBtn.onClick = function () {
         if (!list.selection) {

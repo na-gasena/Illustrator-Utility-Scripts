@@ -41,6 +41,19 @@
         }
     }
 
+    function syncLayers(totalCount) {
+        var layerCount = doc.layers.length;
+        if (layerCount < totalCount) {
+            var need = totalCount - layerCount;
+            for (var i = 0; i < need; i++) {
+                doc.layers.add();
+            }
+        }
+        for (var j = 0; j < totalCount; j++) {
+            doc.layers[j].name = "Page " + (j + 1) + "/" + totalCount;
+        }
+    }
+
     var dlg = new Window("dialog", "アートボード複製");
     dlg.orientation = "column";
     dlg.alignChildren = "left";
@@ -89,6 +102,7 @@
         }
 
         layoutArtboards(gapValue, 8, width, rect[1] - rect[3], minLeft, maxTop, totalCount, existingCount);
+        syncLayers(totalCount);
     };
 
     dlg.show();
